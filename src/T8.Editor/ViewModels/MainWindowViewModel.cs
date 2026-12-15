@@ -157,6 +157,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable,
         _auditionEnabled = Settings.AuditionEnabled;
         _showPlayhead = Settings.ShowPlayhead;
         Library = LoadDefaultPresets(presetFolder);
+        if (IsBrowser && !_announceDefaultPresets)
+            _status = "New library. Import a T-8 backup .zip to load your patterns.";
         _history = new PatternHistory(() => Library);
         _history.Changed += OnHistoryChanged;
         BassGenerator = new BassGeneratorViewModel(Settings.BassGenerator.Clone(), options =>
@@ -599,6 +601,37 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable,
         SaveSettings();
     }
 
+    /// <summary>
+    /// Runs a host hook that follows a save (the browser build downloads the file) without waiting for it;
+    /// a failure goes to the status bar.
+    /// </summary>
+    private async void AfterWrite(Func<Task> hook)
+    {
+        try { await hook(); }
+        catch (Exception ex) { Status = $"Couldn't hand over the saved file: {ex.Message}"; }
+    }
+
+    /// <summary>True in the browser build: no MIDI ports, no audio device choice, no update check.</summary>
+    public bool IsBrowser { get; } = OperatingSystem.IsBrowser();
+
+    /// <summary>The controls for MIDI hardware (output ports, test, settings, follow clock) are shown on the desktop only.</summary>
+    public bool ShowLiveMidi => !IsBrowser;
+
+    /// <summary>The T-8 drive buttons: always on the desktop; in the browser only where the File System Access API can open the drive.</summary>
+    public bool ShowT8Drive => !IsBrowser || _dialogs.ChoosesT8Drive;
+
+    // The browser keeps patterns in memory: opening is importing a backup .zip, saving is exporting one.
+    public string OpenLabel => IsBrowser ? "Import .zip…" : "Open…";
+    public string SaveLabel => IsBrowser ? "Export .zip" : "Save";
+    public string SaveAsLabel => IsBrowser ? "Export as…" : "Save as…";
+    public string OpenTip => IsBrowser
+        ? "Import a T-8 backup .zip with BASS and RHYTHM folders (at its top, or inside one folder such as BACKUP or RESTORE)"
+        : "Open a pattern folder. Starts in original presets";
+    public string SaveTip => IsBrowser
+        ? "Download the patterns as a .zip with BASS and RHYTHM folders, ready for the T-8's RESTORE folder (Ctrl/Cmd+S)"
+        : "Save the patterns (Ctrl/Cmd+S)";
+    public string SaveAsTip => IsBrowser ? "Download the patterns as a .zip under another name" : "Save the patterns to another folder";
+
     private bool _announceDefaultPresets;
 
     /// <summary>The original presets folder, when it was found. Open starts there.</summary>
@@ -648,7 +681,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable,
     {
         if (!await ConfirmDiscardAsync())
             return;
-        var folder = await _dialogs.PickFolderAsync("Open a T-8 BACKUP folder (or the T-8 drive)", _originalPresetsPath);
+        var folder = await _dialogs.PickLibraryToOpenAsync("Open a T-8 BACKUP folder (or the T-8 drive)", _originalPresetsPath);
         if (folder is not null)
             OpenFolder(folder);
     }
@@ -695,7 +728,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable,
     [RelayCommand]
     private async Task SaveAsAsync()
     {
-        var folder = await _dialogs.PickFolderAsync("Save patterns to a folder");
+        var folder = await _dialogs.PickLibraryToSaveAsync("Save patterns to a folder");
         if (folder is not null)
             SaveTo(folder);
     }
@@ -708,6 +741,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable,
             FolderPath = folder;
             _history.MarkSaved();
             Status = $"Saved 64 patterns to {folder}.";
+            AfterWrite(() => _dialogs.LibrarySavedAsync(folder));
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -736,8 +770,23 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable,
 
     /// <summary>Looks for the T-8 drive again; the Check button.</summary>
     [RelayCommand]
-    private void CheckT8Drive()
+    private async Task CheckT8DriveAsync()
     {
+        if (_dialogs.ChoosesT8Drive)
+        {
+            // The browser can't look at mount points: the user picks the T-8 drive, and it is mirrored.
+            try
+            {
+                T8DrivePath = await _dialogs.ChooseT8DriveAsync();
+            }
+            catch (Exception ex)
+            {
+                Status = $"Couldn't open the T-8 drive: {ex.Message}";
+                return;
+            }
+            Status = IsT8DriveConnected ? $"{T8DriveStatus}." : $"No T-8 drive chosen. {DriveHelp}";
+            return;
+        }
         RefreshT8Drive();
         Status = IsT8DriveConnected ? $"{T8DriveStatus}." : $"T-8 drive not found. {DriveHelp}";
     }
@@ -757,6 +806,15 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable,
         }
         if (!await ConfirmDiscardAsync())
             return;
+        try
+        {
+            await _dialogs.PullT8DriveAsync(drive);
+        }
+        catch (Exception ex)
+        {
+            Status = $"Couldn't read the T-8 drive: {ex.Message}";
+            return;
+        }
         OpenFolder(T8Drive.BackupPath(drive));
     }
 
@@ -781,9 +839,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable,
         try
         {
             T8Drive.WriteRestore(Library, drive);
+            await _dialogs.PushT8DriveAsync(drive);
             Status = "Written to the T-8. Eject the T-8 drive, then press ACCENT on the T-8 to load the patterns. Wait for dOnE before switching it off.";
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             Status = $"Couldn't write to the T-8: {ex.Message}";
         }

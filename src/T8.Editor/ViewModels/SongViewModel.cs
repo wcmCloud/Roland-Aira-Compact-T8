@@ -72,6 +72,13 @@ public sealed partial class SongViewModel : ObservableObject
         catch (Exception ex) { _host.ShowStatus($"Couldn't list clock inputs: {ex.Message}"); }
     }
 
+    /// <summary>Runs a host hook that follows a save (the browser build downloads the file) without waiting for it.</summary>
+    private async void AfterWrite(Func<Task> hook)
+    {
+        try { await hook(); }
+        catch (Exception ex) { _host.ShowStatus($"Couldn't hand over the saved file: {ex.Message}"); }
+    }
+
     [RelayCommand]
     private async Task ExportMidiAsync()
     {
@@ -83,6 +90,7 @@ public sealed partial class SongViewModel : ObservableObject
             if (await _dialogs.PickMidiToSaveAsync(name.Length > 0 ? name : "Song") is not { } path) return;
             file.Write(path, overwriteFile: true);
             _host.ShowStatus($"Exported song MIDI to {path}.");
+            await _dialogs.FileSavedAsync(path);
         }
         catch (Exception ex) { _host.ShowStatus($"Couldn't export song MIDI: {ex.Message}"); }
     }
@@ -420,6 +428,7 @@ public sealed partial class SongViewModel : ObservableObject
             FilePath = path;
             IsDirty = false;
             _host.ShowStatus($"Saved song to {path}.");
+            AfterWrite(() => _dialogs.FileSavedAsync(path));
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

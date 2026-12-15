@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>Roland Aira Compact T-8 Editor (browser)</title>
+  <link rel="icon" href="favicon.png" />
+  <style>
+    html, body { margin: 0; height: 100%; background: #111113; overflow: hidden; }
+    #out { position: fixed; inset: 0; }
+    #splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+              color: #9a9aa2; font: 14px system-ui, sans-serif; gap: 10px; pointer-events: none; }
+    #splash b { color: #ff7a1a; font-size: 34px; letter-spacing: 1px; }
+    #splash.error { color: #ff6b6b; pointer-events: auto; padding: 24px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div id="splash"><b>T-8</b><span id="splash-text">Loading the editor…</span></div>
+  <div id="out"></div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using T8.Editor.Services;
@@ -23,6 +24,18 @@ public partial class App : Application
             window.DataContext = viewModel;
             desktop.MainWindow = window;
             desktop.Exit += (_, _) => viewModel.Dispose();
+        }
+
+        else if (ApplicationLifetime is ISingleViewApplicationLifetime singleView)
+        {
+            // The browser: one view in the page, dialogs as overlays.
+            var main = new MainView();
+            var overlay = new OverlayHost();
+            var services = (SingleViewPlatform.Create ?? throw new InvalidOperationException("No single-view platform was registered."))(overlay);
+            var viewModel = new MainWindowViewModel(services.Ports, services.Dialogs, services.Settings, services.DriveCandidates,
+                offlineFactory: services.OfflineFactory);
+            main.DataContext = viewModel;
+            singleView.MainView = new Grid { Children = { new ScaleToFit { Child = main }, overlay } };
         }
 
         base.OnFrameworkInitializationCompleted();

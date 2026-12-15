@@ -89,6 +89,7 @@ public sealed partial class MainWindowViewModel
     [RelayCommand]
     private void RefreshAudioOutputs()
     {
+        if (IsBrowser) return; // the browser plays through its default output
         try
         {
             var selected = AudioOutput;

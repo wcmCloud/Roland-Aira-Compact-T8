@@ -30,7 +30,7 @@ public sealed class SongEntry
 /// A song: patterns from the bank played in order, each repeated and optionally followed by a fill.
 /// Saved as a ".t8song" JSON file (see docs/SONG-FORMAT.md).
 /// </summary>
-public sealed class Song
+public sealed partial class Song
 {
     public const string FileExtension = ".t8song";
     public const string FormatName = "t8song";
@@ -46,13 +46,6 @@ public sealed class Song
 
     public List<SongEntry> Entries { get; set; } = new();
 
-    private static readonly JsonSerializerOptions Json = new()
-    {
-        WriteIndented = true,
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-    };
-
     /// <summary>The file as written to disk.</summary>
     private sealed record SongFile(
         string Format,
@@ -62,7 +55,15 @@ public sealed class Song
         bool Loop,
         List<SongEntry> Entries);
 
-    public string ToJson() => JsonSerializer.Serialize(new SongFile(FormatName, FormatVersion, Title, Bpm, Loop, Entries), Json);
+    // Source-generated, so the file can be read and written in trimmed builds (the browser) without reflection.
+    [JsonSourceGenerationOptions(
+        WriteIndented = true,
+        PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonSerializable(typeof(SongFile))]
+    private sealed partial class SongJsonContext : JsonSerializerContext;
+
+    public string ToJson() => JsonSerializer.Serialize(new SongFile(FormatName, FormatVersion, Title, Bpm, Loop, Entries), SongJsonContext.Default.SongFile);
 
     public void Save(string path) => File.WriteAllText(path, ToJson());
 
@@ -74,7 +75,7 @@ public sealed class Song
         SongFile? file;
         try
         {
-            file = JsonSerializer.Deserialize<SongFile>(json, Json);
+            file = JsonSerializer.Deserialize(json, SongJsonContext.Default.SongFile);
         }
         catch (JsonException ex)
         {

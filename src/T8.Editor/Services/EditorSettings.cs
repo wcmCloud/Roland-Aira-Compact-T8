@@ -78,6 +78,11 @@ public sealed class EditorSettings
     };
 }
 
+/// <summary>Source-generated settings serialization: works in trimmed builds (the browser) without reflection.</summary>
+[JsonSourceGenerationOptions(WriteIndented = true, UseStringEnumConverter = true)]
+[JsonSerializable(typeof(EditorSettings))]
+public sealed partial class EditorSettingsJson : JsonSerializerContext;
+
 public interface ISettingsStore
 {
     EditorSettings Load();
@@ -87,12 +92,6 @@ public interface ISettingsStore
 /// <summary>Settings as JSON, by default in the user's app data folder (T8Editor/settings.json).</summary>
 public sealed class JsonSettingsStore(string? path = null) : ISettingsStore
 {
-    private static readonly JsonSerializerOptions Options = new()
-    {
-        WriteIndented = true,
-        Converters = { new JsonStringEnumConverter() },
-    };
-
     public string Path { get; } = path ?? System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "T8Editor", "settings.json");
 
@@ -103,7 +102,7 @@ public sealed class JsonSettingsStore(string? path = null) : ISettingsStore
         {
             if (!File.Exists(Path))
                 return new EditorSettings();
-            var settings = JsonSerializer.Deserialize<EditorSettings>(File.ReadAllText(Path), Options) ?? new EditorSettings();
+            var settings = JsonSerializer.Deserialize(File.ReadAllText(Path), EditorSettingsJson.Default.EditorSettings) ?? new EditorSettings();
             settings.Offline ??= new();
             settings.Offline.Validate();
             if (!Enum.IsDefined(settings.OutputMode)) settings.OutputMode = OutputMode.Auto;
@@ -120,6 +119,6 @@ public sealed class JsonSettingsStore(string? path = null) : ISettingsStore
     public void Save(EditorSettings settings)
     {
         Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path)!);
-        File.WriteAllText(Path, JsonSerializer.Serialize(settings, Options));
+        File.WriteAllText(Path, JsonSerializer.Serialize(settings, EditorSettingsJson.Default.EditorSettings));
     }
 }
