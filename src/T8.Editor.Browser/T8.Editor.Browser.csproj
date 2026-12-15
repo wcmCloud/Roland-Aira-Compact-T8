@@ -40,12 +40,13 @@
 
   <!--
     Optional AOT: dotnet publish -c Release -p:RunAOTCompilation=true
-    Only the assemblies in T8AotAssemblies (the audio renderer and the pattern/MIDI logic) are compiled ahead of time;
-    everything else (Avalonia, the framework) stays interpreted, which keeps the build and the download small.
-    Without RunAOTCompilation the whole app runs on the interpreter.
+    Only the assemblies in T8AotAssemblies (the audio renderer, the pattern/MIDI logic, and CoreLib, which the AOT'd code
+    links against) are compiled ahead of time; Avalonia and the rest stay interpreted, which keeps the build to ~2 minutes.
+    Without RunAOTCompilation (the default) the whole app runs on the interpreter.
+    Known problem with AOT: the About dialog's icon fails to decode ("Unable to load bitmap from provided data"), so AOT is off.
   -->
   <PropertyGroup>
-    <T8AotAssemblies Condition="'$(T8AotAssemblies)' == ''">T8.Audio;T8.Core;T8.Midi</T8AotAssemblies>
+    <T8AotAssemblies Condition="'$(T8AotAssemblies)' == ''">T8.Audio;T8.Core;T8.Midi;System.Private.CoreLib</T8AotAssemblies>
   </PropertyGroup>
   <Target Name="T8SelectAotAssemblies" BeforeTargets="_WasmAotCompileApp" Condition="'$(RunAOTCompilation)' == 'true'">
     <ItemGroup>
