@@ -11,7 +11,7 @@
         <ComboBox Classes="port" ItemsSource="{Binding ExportModes}" SelectedItem="{Binding ExportMode}" Width="120" Margin="0,0,8,0"
                   ToolTip.Tip="Programs: queued pattern changes. Notes: full drum and bass notes." />
         <Button Classes="chip" Content="Export song as MIDI…" Command="{Binding ExportMidiCommand}" Margin="0,0,18,0" />
-        <CheckBox Content="Follow DAW MIDI clock" IsChecked="{Binding FollowDawClock}" Margin="0,0,8,0" />
+        <CheckBox Content="Follow DAW MIDI clock" IsChecked="{Binding FollowDawClock}" Margin="0,0,8,0" IsVisible="{Binding ShowLiveMidi}" />
         <ComboBox Classes="port" IsVisible="{Binding FollowDawClock}" ItemsSource="{Binding ClockInputs}" SelectedItem="{Binding ClockInput}" Width="200" Margin="0,0,8,0"
                   ToolTip.Tip="Input from your DAW (IAC / loopMIDI). Press Play Song to arm, then start the DAW." />
         <Button Classes="chip" IsVisible="{Binding FollowDawClock}" Content="Refresh inputs" Command="{Binding RefreshClockInputsCommand}" />

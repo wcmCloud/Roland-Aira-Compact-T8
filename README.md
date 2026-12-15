@@ -97,7 +97,7 @@
 |---|---|
 | [Getting started](#getting-started) | [Loading patterns from the T-8](#loading-patterns-from-the-t-8) (and the factory banks) |
 | [Connecting the T-8](#connecting-the-t-8) | [Sending patterns back to the T-8](#sending-patterns-back-to-the-t-8) |
-| [The window](#the-window) | [Command line](#command-line) · [Build packages](#build-packages) |
+| [The window](#the-window) | [Command line](#command-line) · [Build packages](#build-packages) · [Browser build](#browser-build) |
 | [Editing rhythms](#editing-rhythms) · [Generating rhythms](#generating-rhythms) · [Fills](#fills) | [For developers](#for-developers) |
 | [Editing bass lines](#editing-bass-lines) · [Generating bass lines](#generating-bass-lines) | |
 | [Songs](#songs) · [Playing patterns](#playing-patterns) · [On the computer](#play-on-the-computer) | |
@@ -131,6 +131,8 @@ Or run it from source with the [.NET 10 SDK](https://dotnet.microsoft.com/downlo
 ```sh
 dotnet run --project src/T8.Editor
 ```
+
+The editor can also run in a web browser, without live MIDI: see [Browser build](#browser-build).
 
 The version is shown in the title bar, and the ⓘ button in the top bar (or the app menu on macOS) opens the About window.
 
@@ -603,6 +605,28 @@ notarized by Apple, stapled and checked with `spctl`. `NOTARIZE=0` signs without
 for the two Windows packages. GitHub Actions (`.github/workflows/ci.yml`) runs the tests on all three OSes and
 builds the packages on every push.
 
+### Browser build
+
+The editor also builds as a static web page (WebAssembly). It needs the `wasm-tools` workload:
+
+```sh
+dotnet workload install wasm-tools   # once
+scripts/package-browser.sh           # artifacts/T8Editor-web.zip
+```
+
+Unzip it into a folder on any web server. To try it on your own computer, run `python3 -m http.server 8080` in that folder
+and open `http://localhost:8080`; opening `index.html` as a file doesn't work.
+
+It is the same editor, with these differences:
+
+- **Patterns go in and out as a `.zip`** with the `BASS` and `RHYTHM` folders. Desktop Chrome and Edge can also open the
+  T-8 drive itself: press **Check** and choose it.
+- **It plays on the computer only.** Playing through the T-8, its sequencer and following a MIDI clock need the desktop app.
+- **It starts with blank patterns.** The `original presets` aren't included.
+
+> [!IMPORTANT]
+> The page keeps patterns and songs in memory only. Export them before you close or reload it.
+
 ### App icon
 
 The icon is an SVG, `assets/icon/app-icon.svg`. After changing it, run `scripts/render-icon.sh` and commit the
@@ -643,9 +667,10 @@ Nobody pushes to `master` directly, and force pushes and deleting `master` are b
 | `src/T8.Core` | Reads and writes the T-8's `.PRM` pattern files ([format](docs/PRM-FORMAT.md)) |
 | `src/T8.Midi` | USB MIDI with [DryWetMIDI](https://github.com/melanchall/drywetmidi): pattern select, preview through the T-8's sounds, MIDI clock, `.mid` export ([notes](docs/MIDI.md)) |
 | `src/T8.Audio` | Computer playback when Output is Offline: drum samples, a bass synth and a per-instrument mix |
-| `src/T8.Editor` | The desktop editor (Avalonia): rhythm grid with a step inspector, bass lane, bank/pattern picker, copy/paste, preview and audition on the T-8 |
+| `src/T8.Editor` | The editor (Avalonia), as the desktop app and as the UI of the browser build: rhythm grid with a step inspector, bass lane, bank/pattern picker, copy/paste, preview and audition on the T-8 |
+| `src/T8.Editor.Browser` | The browser build's host: Web Audio output, `.zip` import and export, the T-8 drive, settings in localStorage |
 | `src/T8.Cli` | Command-line tool (`t8`) for the MIDI side |
-| `tests/*.Tests` | One test project per project above, including headless UI tests of the editor |
+| `tests/*.Tests` | One test project per project above (except `T8.Editor.Browser`), including headless UI tests of the editor |
 
 ### Plans
 

@@ -1,62 +1,15 @@
-<Window xmlns="https://github.com/avaloniaui"
+<Window
+        xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:editor="using:T8.Editor"
+        xmlns:views="using:T8.Editor.Views"
         x:Class="T8.Editor.Views.AboutWindow"
         Icon="avares://T8Editor/Assets/AppIcon.png"
         Title="About Roland Aira Compact T-8 Editor"
-        Width="440" SizeToContent="Height" CanResize="False"
+        Width="440"
+        SizeToContent="Height"
+        CanResize="False"
         WindowStartupLocation="CenterOwner"
         Background="{StaticResource WindowBg}">
-  <StackPanel Margin="28,26,28,22" Spacing="14">
-    <!-- Wordmark -->
-    <Border Background="{StaticResource BarBg}" BorderBrush="{StaticResource CardBorder}" BorderThickness="1" CornerRadius="8"
-            Padding="18,14" HorizontalAlignment="Center">
-      <StackPanel Orientation="Horizontal" Spacing="10">
-        <Image x:Name="AppIconImage" Source="avares://T8Editor/Assets/AppIcon.png" Width="64" Height="64" VerticalAlignment="Center" />
-        <TextBlock Text="T-8" FontSize="44" FontWeight="Black" Foreground="{StaticResource T8Orange}" VerticalAlignment="Center" />
-        <StackPanel VerticalAlignment="Center" Spacing="2">
-          <TextBlock Text="AIRA COMPACT" FontSize="12" FontWeight="Bold" LetterSpacing="2.5" />
-          <TextBlock Text="BEAT MACHINE EDITOR" FontSize="10" FontWeight="SemiBold" LetterSpacing="1.8"
-                     Foreground="{StaticResource MutedText}" />
-        </StackPanel>
-      </StackPanel>
-    </Border>
-
-    <StackPanel Spacing="3" HorizontalAlignment="Center">
-      <TextBlock Text="{x:Static editor:AppInfo.Name}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" />
-      <TextBlock x:Name="VersionText" FontSize="12.5" Foreground="{StaticResource MutedText}" HorizontalAlignment="Center" />
-    </StackPanel>
-
-    <TextBlock TextWrapping="Wrap" TextAlignment="Center" FontSize="13" LineHeight="19"
-               Text="Edit, generate and play the patterns of the Roland AIRA Compact T-8 over USB: drums, bass lines, fills, and loading and writing the T-8's patterns." />
-
-    <StackPanel Spacing="2" HorizontalAlignment="Center">
-      <TextBlock Text="Created by" FontSize="11" Foreground="{StaticResource MutedText}" HorizontalAlignment="Center" />
-      <TextBlock Text="{x:Static editor:AppInfo.Author}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
-    </StackPanel>
-
-    <Button x:Name="WebsiteButton" Classes="seg" HorizontalAlignment="Center" Click="OnWebsite"
-            Content="github.com/wcmCloud/Roland-Aira-Compact-T8" />
-
-    <TextBlock x:Name="LicenseText" TextAlignment="Center" FontSize="11.5" Foreground="{StaticResource MutedText}"
-               Text="Free software, licensed under MIT or GPL-3.0 (your choice)." />
-
-    <TextBlock TextWrapping="Wrap" TextAlignment="Center" FontSize="10.5" Foreground="{StaticResource MutedText}"
-               Text="An independent project, not made or endorsed by Roland Corporation. Roland, AIRA and T-8 are trademarks of Roland Corporation." />
-
-    <StackPanel x:Name="UpdatePanel" Spacing="6" HorizontalAlignment="Center" IsVisible="False">
-      <Button x:Name="CheckUpdatesButton" Classes="chip" HorizontalAlignment="Center" Click="OnCheckForUpdates"
-              ToolTip.Tip="Ask GitHub whether there is a newer version (sends no personal data)">
-        <StackPanel Orientation="Horizontal" Spacing="6">
-          <PathIcon Data="{StaticResource IconRefresh}" />
-          <TextBlock Text="CHECK FOR UPDATES" />
-        </StackPanel>
-      </Button>
-      <TextBlock x:Name="UpdateResultText" TextWrapping="Wrap" TextAlignment="Center" FontSize="11.5" MaxWidth="360"
-                 Foreground="{StaticResource T8Orange}" IsVisible="False" />
-    </StackPanel>
-
-    <Button x:Name="CloseButton" Classes="primary" Content="Close" HorizontalAlignment="Center" MinWidth="100"
-            HorizontalContentAlignment="Center" IsDefault="True" IsCancel="True" Click="OnClose" />
-  </StackPanel>
+  <views:AboutView x:Name="Root" />
 </Window>
