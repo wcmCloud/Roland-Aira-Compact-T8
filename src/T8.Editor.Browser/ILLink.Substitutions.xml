@@ -1,0 +1,13 @@
+<linker>
+  <!-- T8.Audio's native miniaudio device is not used in the browser (Web Audio plays the output through
+       BrowserAudioDevice). Replace its methods with throwing stubs so the native binding is not linked into the site. -->
+  <assembly fullname="T8.Audio">
+    <type fullname="T8.Audio.AudioDevice">
+      <method signature="System.Void .ctor(System.String)" body="remove" />
+      <method signature="System.Collections.Generic.IReadOnlyList`1&lt;System.String&gt; ListOutputs()" body="remove" />
+      <method signature="System.Void Start(T8.Audio.RenderAudio)" body="remove" />
+      <method signature="System.Void Dispose()" body="remove" />
+      <method signature="System.Boolean get_IsRunning()" body="remove" />
+    </type>
+  </assembly>
+</linker>

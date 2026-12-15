@@ -13,7 +13,7 @@
     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="2,0,0,8">
       <TextBlock Classes="logo" Text="T-8" />
       <TextBlock Text="MIDI settings" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
-      <TextBlock Text="How the editor talks to your T-8 over USB" Foreground="{StaticResource MutedText}" FontSize="12.5"
+      <TextBlock Text="How the editor talks to your T-8 over USB" Foreground="{StaticResource MutedText}" FontSize="12.5" IsVisible="{Binding ShowLiveMidi}"
                  VerticalAlignment="Center" Margin="6,2,0,0" />
     </StackPanel>
 
@@ -26,7 +26,7 @@
           <TextBlock Text="RESET TO T-8 DEFAULTS" />
         </StackPanel>
       </Button>
-      <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="6" Margin="14,0,0,0" VerticalAlignment="Center"
+      <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="6" Margin="14,0,0,0" VerticalAlignment="Center" IsVisible="{Binding ShowLiveMidi}"
                   ToolTip.Tip="Ask GitHub once a day, when the editor starts, whether there is a newer version. Sends no personal data.">
         <ToggleSwitch x:Name="CheckUpdatesSwitch" Classes="compact" IsChecked="{Binding CheckForUpdates}" OnContent="" OffContent="" />
         <TextBlock Text="Check for updates on startup" FontSize="11.5" VerticalAlignment="Center" />
@@ -57,7 +57,7 @@
 
     <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
       <!-- Connection -->
-      <Border Grid.ColumnSpan="2" Classes="card">
+      <Border Grid.ColumnSpan="2" Classes="card" IsVisible="{Binding ShowLiveMidi}">
         <StackPanel Spacing="8">
           <StackPanel Orientation="Horizontal" Spacing="7">
             <Ellipse Classes="dot" Fill="{StaticResource SectionGreen}" />
@@ -99,7 +99,7 @@
       <Border Grid.Row="1" Classes="card">
         <StackPanel Spacing="7">
           <DockPanel Margin="0,0,0,3">
-            <Button x:Name="DetectChannelsButton" DockPanel.Dock="Right" Classes="chip small" Command="{Binding DetectChannelsCommand}"
+            <Button x:Name="DetectChannelsButton" DockPanel.Dock="Right" Classes="chip small" IsVisible="{Binding ShowLiveMidi}" Command="{Binding DetectChannelsCommand}"
                     ToolTip.Tip="Listen to the T-8: press Start on it (and change pattern with tXPc on) to find its channels">
               <StackPanel Orientation="Horizontal" Spacing="5">
                 <PathIcon Data="{StaticResource IconGenerate}" Width="11" Height="11" />
@@ -181,7 +181,7 @@
       </Border>
 
       <!-- Play button -->
-      <Border x:Name="PlayCard" Grid.Row="2" Classes="card" Padding="14,12">
+      <Border x:Name="PlayCard" Grid.Row="2" Classes="card" Padding="14,12" IsVisible="{Binding ShowLiveMidi}">
         <StackPanel Spacing="8">
           <StackPanel Orientation="Horizontal" Spacing="7">
             <Ellipse Classes="dot" Fill="{StaticResource SectionPink}" />
@@ -217,7 +217,7 @@
       </Border>
 
       <!-- T-8 setup -->
-      <Border Grid.Row="2" Grid.Column="1" Classes="card">
+      <Border Grid.Row="2" Grid.Column="1" Classes="card" IsVisible="{Binding ShowLiveMidi}">
         <StackPanel Spacing="10">
           <StackPanel Orientation="Horizontal" Spacing="7">
             <Ellipse Classes="dot" Fill="{StaticResource SectionPurple}" />

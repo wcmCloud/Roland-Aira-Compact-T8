@@ -9,10 +9,15 @@ namespace T8.Editor.Browser;
 [SupportedOSPlatform("browser")]
 internal static class BrowserPlatform
 {
-    public static SingleViewServices Create(OverlayHost overlay) => new(
+    public static SingleViewServices Create(OverlayHost overlay)
+    {
+        BrowserDiagnostics.Attach(overlay);
+        return new(
         new BrowserDialogService(overlay),
         new LocalStorageSettingsStore(),
         new EmptyMidiPorts(),
         (map, settings) => new OfflinePlayer(map, settings, new BrowserAudioDevice()),
-        () => [BrowserDialogService.DriveMirror]);
+        () => [BrowserDialogService.DriveMirror],
+        BrowserDiagnostics.Attach);
+    }
 }

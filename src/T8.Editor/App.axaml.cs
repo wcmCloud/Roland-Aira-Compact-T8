@@ -35,6 +35,7 @@ public partial class App : Application
             var viewModel = new MainWindowViewModel(services.Ports, services.Dialogs, services.Settings, services.DriveCandidates,
                 offlineFactory: services.OfflineFactory);
             main.DataContext = viewModel;
+            services.Started?.Invoke(viewModel);
             singleView.MainView = new Grid { Children = { new ScaleToFit { Child = main }, overlay } };
         }
 

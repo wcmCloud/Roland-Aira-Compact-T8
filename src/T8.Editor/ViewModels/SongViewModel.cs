@@ -50,6 +50,9 @@ public sealed partial class SongViewModel : ObservableObject
     private ExternalSongPlayer? _external;
     private readonly IMidiPortProvider _ports;
 
+    /// <summary>Following a DAW's MIDI clock needs MIDI ports, which the browser build doesn't have.</summary>
+    public bool ShowLiveMidi => !OperatingSystem.IsBrowser();
+
     public ObservableCollection<MidiPortInfo> ClockInputs { get; } = new();
     [ObservableProperty] private MidiPortInfo? _clockInput;
     [ObservableProperty] private bool _followDawClock;

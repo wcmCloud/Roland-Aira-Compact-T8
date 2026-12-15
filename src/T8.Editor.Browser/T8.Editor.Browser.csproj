@@ -29,8 +29,29 @@
     <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.22" />
   </ItemGroup>
 
+  <PropertyGroup>
+    <!-- Keep the native miniaudio binding (T8.Audio.AudioDevice, Hexa.NET.MiniAudio) out of the site; see the file. -->
+    <_ExtraTrimmerArgs>$(_ExtraTrimmerArgs) --substitutions "$(MSBuildThisFileDirectory)ILLink.Substitutions.xml"</_ExtraTrimmerArgs>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\T8.Editor\T8.Editor.csproj" />
   </ItemGroup>
+
+  <!--
+    Optional AOT: dotnet publish -c Release -p:RunAOTCompilation=true
+    Only the assemblies in T8AotAssemblies (the audio renderer and the pattern/MIDI logic) are compiled ahead of time;
+    everything else (Avalonia, the framework) stays interpreted, which keeps the build and the download small.
+    Without RunAOTCompilation the whole app runs on the interpreter.
+  -->
+  <PropertyGroup>
+    <T8AotAssemblies Condition="'$(T8AotAssemblies)' == ''">T8.Audio;T8.Core;T8.Midi</T8AotAssemblies>
+  </PropertyGroup>
+  <Target Name="T8SelectAotAssemblies" BeforeTargets="_WasmAotCompileApp" Condition="'$(RunAOTCompilation)' == 'true'">
+    <ItemGroup>
+      <_AOT_InternalForceInterpretAssemblies Include="@(_WasmAssembliesInternal)"
+                                             Condition="!$([System.String]::Copy(';$(T8AotAssemblies);').Contains(';%(Filename);'))" />
+    </ItemGroup>
+  </Target>
 
 </Project>

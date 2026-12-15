@@ -10,16 +10,15 @@ namespace T8.Editor.Views;
 /// </summary>
 public sealed class ScaleToFit : Decorator
 {
-    public double DesignWidth { get; set; } = 1000;
-    public double DesignHeight { get; set; } = 700;
-    public double MinScale { get; set; } = .5;
+    public double DesignWidth { get; set; } = 1360;
+    public double DesignHeight { get; set; } = 640;
+    public double MinScale { get; set; } = .2;
 
     private readonly ScaleTransform _scale = new(1, 1);
 
     public ScaleToFit()
     {
         ClipToBounds = true;
-        RenderTransformOrigin = RelativePoint.TopLeft;
     }
 
     private double ScaleFor(Size available)

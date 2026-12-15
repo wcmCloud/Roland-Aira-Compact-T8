@@ -114,7 +114,7 @@ public abstract class OverlayDialogService(OverlayHost host) : IDialogService
         var view = new MidiSettingsView { DataContext = settings };
         view.CloseRequested += saved => completion.TrySetResult(saved);
         view.HelpRequested += () => ShowHelp(HelpTopics.MidiSettings);
-        return Host.ShowAsync(view, completion, false, 900);
+        return Host.ShowAsync(view, completion, false, 900, scrollSideways: true);
     }
 
     public Task ShowAboutAsync(Func<Task<string>>? checkForUpdates = null)

@@ -91,6 +91,12 @@ public sealed partial class MidiSettingsViewModel : ObservableObject
     public IReadOnlyList<string> Errors => BuildMap().Validate();
     public bool IsValid => Errors.Count == 0;
 
+    /// <summary>
+    /// Ports, the connection test, the T-8's own sequencer and following it need MIDI hardware access, which the browser
+    /// build doesn't have; there the dialog keeps only the channels and drum notes (used for MIDI export).
+    /// </summary>
+    public bool ShowLiveMidi => !OperatingSystem.IsBrowser();
+
     /// <summary>How to set the T-8 up so it matches these settings.</summary>
     public string T8SetupHelp =>
         $"On the T-8, hold SHIFT and press OCT+ (MENU), then set bACh to {T8MidiMap.ChannelName(BassChannel)}, rhCh to {T8MidiMap.ChannelName(RhythmChannel)} " +

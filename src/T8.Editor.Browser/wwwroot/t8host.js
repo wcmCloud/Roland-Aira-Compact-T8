@@ -2,7 +2,11 @@
 // the File System Access API for the T-8 drive. Imported by main.js and called from C# through [JSImport].
 
 let exports_ = null;
-export function setExports(e) { exports_ = e; }
+export function setExports(e) {
+  exports_ = e;
+  // Read-only state snapshot (JSON) for automated checks: the editor draws to a canvas, so there is no DOM to inspect.
+  window.__t8snapshot = () => JSON.parse(e.T8.Editor.Browser.BrowserDiagnostics.Snapshot());
+}
 const pump = (frames) => exports_.T8.Editor.Browser.BrowserAudioDevice.Pump(frames);
 
 // ---------------------------------------------------------------------------------------------------------
@@ -12,7 +16,7 @@ const pump = (frames) => exports_.T8.Editor.Browser.BrowserAudioDevice.Pump(fram
 
 const SOURCE_RATE = 48000;
 const BLOCK = 512;               // frames per block rendered by C# (10.7 ms)
-const TARGET_BUFFER_SECONDS = 0.12;
+const TARGET_BUFFER_SECONDS = 0.15;
 
 const workletSource = `
 class T8Ring extends AudioWorkletProcessor {

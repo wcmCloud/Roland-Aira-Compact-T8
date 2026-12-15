@@ -37,12 +37,13 @@ public sealed class OverlayHost : Panel
     /// Shows <paramref name="content"/> in a card until <paramref name="completion"/> finishes (which the content or
     /// Escape does), then returns its result. <paramref name="cancelValue"/> is what Escape gives.
     /// </summary>
-    public async Task<T> ShowAsync<T>(Control content, TaskCompletionSource<T> completion, T cancelValue, double width = 520)
+    public async Task<T> ShowAsync<T>(Control content, TaskCompletionSource<T> completion, T cancelValue, double width = 520, bool scrollSideways = false)
     {
         var scroller = new ScrollViewer
         {
             Content = content,
-            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+            // Text wraps to the card's width, except in dialogs with a fixed layout, which scroll.
+            HorizontalScrollBarVisibility = scrollSideways ? Avalonia.Controls.Primitives.ScrollBarVisibility.Auto : Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
             VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
         };
         var card = new Border
