@@ -13,7 +13,7 @@ trap 'rm -rf "$stage"' EXIT
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 AVALONIA_TELEMETRY_OPTOUT=1
 aot=()
 [ "${AOT:-0}" = "1" ] && aot=(-p:RunAOTCompilation=true)
-dotnet publish "$root/src/T8.Editor.Browser" -c Release "${aot[@]}" -o "$stage/publish"
+dotnet publish "$root/src/T8.Editor.Browser" -c Release ${aot[@]+"${aot[@]}"} -o "$stage/publish"
 
 site="$stage/site"
 cp -R "$stage/publish/wwwroot" "$site"

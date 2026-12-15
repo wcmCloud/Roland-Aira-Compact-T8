@@ -17,8 +17,8 @@ block loading WebAssembly that way.
 
 BROWSER SUPPORT
 ---------------
-Current Chrome, Edge, Firefox and Safari (desktop), and Chrome on Android, for editing, playback, and importing and
-exporting .zip files. Opening the T-8 drive directly (Check / Load from T-8 / Write to T-8) needs the File System
+Tested in Chromium. Current Chrome, Edge, Firefox and Safari should all manage editing, playback, and importing and
+exporting .zip files, but Firefox, Safari and real phones have not been tested yet. Opening the T-8 drive directly (Check / Load from T-8 / Write to T-8) needs the File System
 Access API: desktop Chrome and Edge only. Where it is missing those buttons are hidden and the .zip route is the way
 to move patterns. The page is laid out like the desktop window and scales down on small screens; it is usable on a
 phone in landscape but small. Audio starts on your first click or tap (a browser rule).

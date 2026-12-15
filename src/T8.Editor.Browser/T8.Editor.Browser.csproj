@@ -4,7 +4,7 @@
     The T-8 editor in the browser (WebAssembly). Shares all UI and logic with the desktop app through a project
     reference to T8.Editor; this project only adds the browser host: Web Audio output, zip import/export,
     File System Access for the T-8 drive, and localStorage settings.
-    Build: dotnet publish src/T8.Editor.Browser -c Release   (needs the wasm-tools workload only for AOT)
+    Build: dotnet publish src/T8.Editor.Browser -c Release   (needs the wasm-tools workload)
   -->
   <PropertyGroup>
     <TargetFramework>net10.0-browser</TargetFramework>

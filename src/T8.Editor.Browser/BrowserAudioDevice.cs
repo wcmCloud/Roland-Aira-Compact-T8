@@ -6,7 +6,7 @@ namespace T8.Editor.Browser;
 
 /// <summary>
 /// Plays T8.Audio's renderer through Web Audio. The page's script asks for blocks (<see cref="Pump"/>) to keep about
-/// 120 ms queued in an AudioWorklet; everything runs on the one browser thread, so there is no callback thread.
+/// 150 ms queued in an AudioWorklet; everything runs on the one browser thread, so there is no callback thread.
 /// </summary>
 [SupportedOSPlatform("browser")]
 public sealed partial class BrowserAudioDevice : IAudioDevice

@@ -103,7 +103,7 @@ export async function audioStart() {
     await ctx.resume();
     audioStats.state = ctx.state;
     ctx.onstatechange = () => { audioStats.state = ctx.state; };
-    // Keep about 120 ms queued. setInterval is throttled in background tabs; that shows up as underruns.
+    // Keep about 150 ms queued. setInterval is throttled in background tabs; that shows up as underruns.
     const target = Math.round(TARGET_BUFFER_SECONDS * ctx.sampleRate);
     a.timer = setInterval(() => {
       if (a.closed || ctx.state !== 'running') return;
@@ -139,22 +139,21 @@ export function audioPost(view, frames) {
   a.node.port.postMessage({ t: 'b', d: out }, [out.buffer]);
 }
 
-// Linear interpolation from 48 kHz to the context's rate, with the phase carried across blocks.
-function resample(a, src, frames) {
+// Linear interpolation from 48 kHz to the context's rate. Positions are in source frames; -1 is the last frame of the
+// previous block, so each block stops before its own last frame and the next one carries on from there.
+export function resample(a, src, frames) {
   const ratio = a.rateRatio;                      // source frames per output frame
-  const outFrames = Math.max(0, Math.floor((frames - a.phase) / ratio) + 1);
-  const out = new Float32Array(outFrames * 2);
+  const out = new Float32Array((Math.ceil((frames + 1) / ratio) + 1) * 2);
   let pos = a.phase, n = 0;
-  while (n < outFrames) {
+  for (; pos < frames - 1; pos += ratio, n++) {
     const i = Math.floor(pos), f = pos - i;
     const l0 = i < 0 ? a.lastL : src[i * 2], r0 = i < 0 ? a.lastR : src[i * 2 + 1];
-    const i1 = i + 1 < frames ? i + 1 : frames - 1;
-    out[n * 2] = l0 + (src[i1 * 2] - l0) * f; out[n * 2 + 1] = r0 + (src[i1 * 2 + 1] - r0) * f;
-    n++; pos += ratio;
+    out[n * 2] = l0 + (src[i * 2 + 2] - l0) * f;
+    out[n * 2 + 1] = r0 + (src[i * 2 + 3] - r0) * f;
   }
   a.phase = pos - frames;
   a.lastL = src[(frames - 1) * 2]; a.lastR = src[(frames - 1) * 2 + 1];
-  return out.subarray(0, n * 2).slice();
+  return out.slice(0, n * 2);
 }
 
 export function audioStop() {
